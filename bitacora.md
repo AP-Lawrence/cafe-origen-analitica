@@ -32,8 +32,6 @@
 
 ## MiniReto 2: Los números del día (ciclos, trazas y casos borde)
 
-Implementación de indicadores básicos de negocio mediante ciclos `for...of` y manejo explícito de casos borde en `src/analitica.js` (`valorVenta`, `totalVendido`, `unidadesVendidas`, `ventaMayor`, `ticketPromedio` y `ventasPorCiudad`).
-
 ### Pseudocódigo de indicadores
 
 * **`valorVenta(venta)`**: Si `!venta` o `venta.cantidad <= 0`, retorna `0`. De lo contrario, retorna `venta.cantidad * venta.precio`.
@@ -80,3 +78,16 @@ Implementación de indicadores básicos de negocio mediante ciclos `for...of` y 
 | 4 | `"Medellín"` | `"medellín"` | Sí | 42000 | `126000` |
 | 5 | `"medellín"` | `"medellín"` | **Sí** | 135000 | `261000` |
 | 11 | `"Medellín"` | `"medellín"` | Sí | 95000 | **`356000`** |
+
+---
+
+## MiniReto 3: Del ciclo al método (preguntas sobre colecciones)
+
+| Función | ¿Qué recorro? | ¿Qué filtro? | ¿Qué transformo? | ¿Qué acumulo? | ¿Cómo agrupo? |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `totalVendidoM` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Cada venta válida a su valor monetario (`valorVenta(venta)`). | La suma total de los valores partiendo de `0`. | No agrupa; retorna un escalar numérico. |
+| `unidadesVendidasM` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Extraigo la propiedad `venta.cantidad` al sumar. | La suma total de unidades partiendo de `0`. | No agrupa; retorna un escalar numérico. |
+| `ventasPorCiudadM` | El arreglo `ventas`. | Registros con `cantidad > 0` y `ciudad` normalizada igual a la buscada. | Cada venta coincidente a su ingreso (`valorVenta(venta)`). | La suma de ingresos de esa ciudad partiendo de `0`. | Filtra por una sola ciudad; retorna un número. |
+| `totalPorCiudad` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Normalizo el nombre de `ciudad` (capitalizada y sin espacios). | El dinero vendido por cada ciudad dentro de un diccionario `{}`. | Usando la ciudad normalizada como clave del objeto acumulador. |
+| `unidadesPorProducto` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Limpio el nombre del `producto` con `trim()`. | La suma de `cantidad` por producto dentro de un objeto `{}`. | Usando el nombre del `producto` como clave del objeto acumulador. |
+| `topProductosPorValor` | `ventas` y luego `Object.entries()` del diccionario agrupado. | Registros con `venta.cantidad > 0` y luego tomo los primeros `k` con `slice(0, k)`. | Convierto `[producto, total]` en objetos `{ producto, total }` y ordeno una copia con `[...lista].sort()`. | El dinero total generado por cada producto. | Primero en diccionario por `producto`, luego en arreglo ordenado descendente. |
