@@ -20,3 +20,16 @@ Reescritura de indicadores usando `filter`, `map` y `reduce`, junto con agrupaci
 
 ```bash
 node src/verificar.js
+
+### MiniReto 4: Analítica v0.1 - Reporte Ejecutivo
+Integración completa del motor analítico en `src/reporte.js` con formato monetario en pesos colombianos (`es-CO`), resumen general, desglose por ciudad, unidades por producto, Top 3 de ingresos y consulta diaria con validación de días sin movimiento (`ventasDelDia`).
+
+#### Preguntas de negocio que responde el motor:
+1. ¿Cuál es el ingreso total, las unidades despachadas, la venta máxima y el ticket promedio?
+2. ¿Cuánto dinero genera cada ciudad normalizada sin duplicados?
+3. ¿Cuántas unidades se han vendido de cada referencia de café o accesorio?
+4. ¿Cuáles son los 3 productos que mayor facturación generan?
+5. ¿Cuál es el balance de ventas en una fecha específica (incluyendo días sin ventas)?
+
+```bash
+node src/reporte.js

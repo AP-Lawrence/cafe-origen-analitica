@@ -135,6 +135,21 @@ function topProductosPorValor(ventas, k = 3) {
     .slice(0, k);
 }
 
+function ventasDelDia(ventas, fecha) {
+  const fechaBuscada = fecha.trim();
+  const ventasFiltradas = ventas.filter(
+    (venta) => venta.fecha.trim() === fechaBuscada && venta.cantidad > 0
+  );
+
+  return {
+    fecha: fechaBuscada,
+    transaccionesValidas: ventasFiltradas.length,
+    unidades: unidadesVendidasM(ventasFiltradas),
+    total: totalVendidoM(ventasFiltradas),
+    ticketPromedio: ticketPromedio(ventasFiltradas)
+  };
+}
+
 if (require.main === module) {
   console.log("=== TOTAL POR CIUDAD ===");
   console.log(totalPorCiudad(ventas));
@@ -145,7 +160,6 @@ if (require.main === module) {
   console.log("\n=== TOP 3 PRODUCTOS POR VALOR ===");
   console.table(topProductosPorValor(ventas, 3));
 }
-
 
 module.exports = {
     valorVenta,
@@ -159,5 +173,6 @@ module.exports = {
     ventasPorCiudadM,
     totalPorCiudad,
     unidadesPorProducto,
-    topProductosPorValor
+    topProductosPorValor,
+    ventasDelDia
 };

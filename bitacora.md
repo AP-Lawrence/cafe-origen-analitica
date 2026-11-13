@@ -91,3 +91,23 @@
 | `totalPorCiudad` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Normalizo el nombre de `ciudad` (capitalizada y sin espacios). | El dinero vendido por cada ciudad dentro de un diccionario `{}`. | Usando la ciudad normalizada como clave del objeto acumulador. |
 | `unidadesPorProducto` | El arreglo `ventas`. | Registros con `venta.cantidad > 0`. | Limpio el nombre del `producto` con `trim()`. | La suma de `cantidad` por producto dentro de un objeto `{}`. | Usando el nombre del `producto` como clave del objeto acumulador. |
 | `topProductosPorValor` | `ventas` y luego `Object.entries()` del diccionario agrupado. | Registros con `venta.cantidad > 0` y luego tomo los primeros `k` con `slice(0, k)`. | Convierto `[producto, total]` en objetos `{ producto, total }` y ordeno una copia con `[...lista].sort()`. | El dinero total generado por cada producto. | Primero en diccionario por `producto`, luego en arreglo ordenado descendente. |
+
+---
+
+## MiniReto 4: Registro de depuración sistemática (v0.1)
+
+### Error 1: Duplicación de la ciudad "Bogotá" en agrupaciones
+* **Síntoma:** Al agrupar ventas por ciudad, `"Bogotá"` aparecía dividida en dos entradas distintas (`"Bogotá"` y `"Bogotá "` o `"medellín"` y `"Medellín"`).
+* **Entrada que lo produce:** Registros con diferencias de capitalización o espacios alrededor del texto, como `{ id: 5, ciudad: "medellín" }` frente a `{ id: 1, ciudad: "Medellín" }`, o consultas con `"Bogotá "`.
+* **Hipótesis:** Al usar `venta.ciudad` directamente como clave de un objeto diccionario (`agrupado[venta.ciudad]`), JavaScript diferencia mayúsculas, minúsculas y espacios en blanco.
+* **Prueba realizada:** Se ejecutó `totalPorCiudad(ventas)` inspeccionando `Object.keys(totalPorCiudad(ventas))` con datos que incluyen `"medellín"` y `"Bogotá "`.
+* **Causa:** Falta de normalización previa de las cadenas de texto antes de asignarlas como claves del objeto acumulador.
+* **Corrección:** Se implementó la función auxiliar `normalizarCiudad(ciudad)` aplicando `.trim().toLowerCase()` y capitalizando la primera letra (`charAt(0).toUpperCase() + slice(1)`), garantizando exactamente 4 grupos únicos (`Medellín`, `Bogotá`, `Cali`, `Pereira`).
+
+### Error 2: `ticketPromedio` devolvía `NaN` en días sin ventas
+* **Síntoma:** Al filtrar las ventas de una fecha sin registros (o donde todas las ventas tienen `cantidad: 0`), el indicador de ticket promedio mostraba `NaN` en consola.
+* **Entrada que lo produce:** Invocar `ventasDelDia(ventas, "2026-09-10")` o `ticketPromedio([])`.
+* **Hipótesis:** Cuando el arreglo filtrado queda vacío (`ventasValidas === 0`), la operación `total / ventasValidas` ejecuta `0 / 0`, cuyo resultado en JavaScript es `NaN`.
+* **Prueba realizada:** Se ejecutó `ventasDelDia(ventas, "2026-09-10")` dentro de `src/reporte.js` y se verificó el valor retornado para `ticketPromedio`.
+* **Causa:** Ausencia de una guarda condicional que intercepte el divisor en cero antes de efectuar la división.
+* **Corrección:** En `ticketPromedio(ventas)` se agregó la validación `if (ventasValidas === 0) return 0;`, asegurando que el reporte imprima `$0` de forma limpia sin propagar `NaN`.
