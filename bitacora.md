@@ -111,3 +111,28 @@
 * **Prueba realizada:** Se ejecutó `ventasDelDia(ventas, "2026-09-10")` dentro de `src/reporte.js` y se verificó el valor retornado para `ticketPromedio`.
 * **Causa:** Ausencia de una guarda condicional que intercepte el divisor en cero antes de efectuar la división.
 * **Corrección:** En `ticketPromedio(ventas)` se agregó la validación `if (ventasValidas === 0) return 0;`, asegurando que el reporte imprima `$0` de forma limpia sin propagar `NaN`.
+
+---
+
+## MiniReto 5: ¿Cuánto cuesta cada reporte? (Medición de operaciones y Big O)
+
+### Predicción previa
+* **`primeraVenta(ventas)`**: Al acceder directamente al índice `0` sin recorrer el arreglo, si `n` se multiplica por 10, las operaciones **se mantienen constantes en 1** (crecimiento $\times 1$).
+* **`totalVendido`, `ventaMayor` y `totalPorCiudad`**: Al depender de un único ciclo que recorre cada elemento de `ventas` una sola vez, si `n` se multiplica por 10, el número de operaciones **se multiplicará exactamente por 10**.
+
+### Resultados obtenidos (`node src/medir.js`)
+
+| Tamaño (`n`) | `primeraVenta` | `totalVendido` | `ventaMayor` | `totalPorCiudad` |
+| :---: | :---: | :---: | :---: | :---: |
+| `100` | `1` | `100` | `100` | `100` |
+| `1.000` | `1` | `1.000` | `1.000` | `1.000` |
+| `10.000` | `1` | `10.000` | `10.000` | `10.000` |
+| `100.000` | `1` | `100.000` | `100.000` | `100.000` |
+
+### Comparación y clasificación Big O
+Las mediciones confirman la predicción: al pasar de `100` a `1.000`, `10.000` y `100.000`, el conteo de operaciones de los tres reportes creció en factor $\times 10$ cada vez, mientras que `primeraVenta` permaneció invariable.
+
+* **`primeraVenta` $\rightarrow O(1)$ (Complejidad Constante):** Realiza un acceso directo por índice (`ventas[0]`) independiente de la longitud del arreglo.
+* **`totalVendido` $\rightarrow O(n)$ (Complejidad Lineal):** Ejecuta un único ciclo `for...of` de `n` iteraciones; el trabajo es directamente proporcional al tamaño de entrada.
+* **`ventaMayor` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre todo el arreglo una vez comparando cada venta válida contra el máximo acumulado.
+* **`totalPorCiudad` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre el arreglo una sola vez y realiza inserciones/actualizaciones en tiempo constante $O(1)$ sobre un objeto diccionario.

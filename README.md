@@ -33,3 +33,9 @@ Integración completa del motor analítico en `src/reporte.js` con formato monet
 
 ```bash
 node src/reporte.js
+
+### MiniReto 5: ¿Cuánto cuesta cada reporte?
+Generador sintético de historiales de ventas (`src/generador.js`) y medición empírica de operaciones básicas (`src/medir.js`) para clasificar las funciones del motor en complejidad temporal $O(1)$ y $O(n)$.
+
+```bash
+node src/medir.js
