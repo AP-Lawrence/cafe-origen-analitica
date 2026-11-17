@@ -1,9 +1,11 @@
+const ventasDia1 = require('./datos');
 const { generarVentas } = require('./generador');
 const {
   primeraVenta,
   totalVendidoContado,
   ventaMayorContado,
-  totalPorCiudadContado
+  totalPorCiudadContado, 
+  clientesRecurrentes
 } = require('./analitica');
 
 const tamanos = [100, 1000, 10000, 100000];
@@ -35,3 +37,17 @@ for (const n of tamanos) {
 
 console.log("=== CONTEO DE OPERACIONES POR TAMAÑO DE ENTRADA ===");
 console.table(resultados);
+
+console.log("\n=== VALIDACIÓN CLIENTES RECURRENTES (DÍA 1) ===");
+console.log("Resultado (debe ser ['C01', 'C02', 'C03']):", clientesRecurrentes(ventasDia1));
+
+console.log("\n=== MEDICIÓN DE TIEMPO: clientesRecurrentes O(n²) ===");
+const tamanosCuadraticos = [1000, 2000, 4000, 8000, 16000];
+
+for (const n of tamanosCuadraticos) {
+  const muestra = generarVentas(n);
+  const etiqueta = `n = ${n.toLocaleString("es-CO")}`;
+  console.time(etiqueta);
+  clientesRecurrentes(muestra);
+  console.timeEnd(etiqueta);
+}
