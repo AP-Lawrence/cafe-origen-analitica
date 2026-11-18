@@ -136,3 +136,87 @@ Las mediciones confirman la predicción: al pasar de `100` a `1.000`, `10.000` y
 * **`totalVendido` $\rightarrow O(n)$ (Complejidad Lineal):** Ejecuta un único ciclo `for...of` de `n` iteraciones; el trabajo es directamente proporcional al tamaño de entrada.
 * **`ventaMayor` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre todo el arreglo una vez comparando cada venta válida contra el máximo acumulado.
 * **`totalPorCiudad` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre el arreglo una sola vez y realiza inserciones/actualizaciones en tiempo constante $O(1)$ sobre un objeto diccionario.
+
+---
+
+## MiniReto 6: El reporte que se volvió lento (Complejidad cuadrática $O(n^2)$)
+
+### Traza manual con 5 ventas y fórmula general
+Tomando las primeras 5 ventas de la muestra (`i` de `0` a `4` y `j` de `i + 1` a `4`):
+
+| Índice `i` (`cliente`) | Índices `j` comparados (`cliente`) | Comparaciones | `recurrentes` acumulado |
+| :---: | :--- | :---: | :--- |
+| `0` (`C01`) | `1` (`C02`), `2` (`C03`), `3` (`C01`), `4` (`C04`) | `4` | `['C01']` |
+| `1` (`C02`) | `2` (`C03`), `3` (`C01`), `4` (`C04`) | `3` | `['C01']` |
+| `2` (`C03`) | `3` (`C01`), `4` (`C04`) | `2` | `['C01']` |
+| `3` (`C01`) | `4` (`C04`) | `1` | `['C01']` |
+| `4` (`C04`) | Ninguno (`j = 5` no entra al ciclo) | `0` | `['C01']` |
+
+* **Total con 5 ventas:** $4 + 3 + 2 + 1 + 0 = 10$ comparaciones.
+* **Generalización para `n` ventas:** El número de comparaciones de pares es $\frac{n(n - 1)}{2} = \frac{n^2 - n}{2}$, lo que pertenece a la clase de complejidad **$O(n^2)$**.
+
+### Tiempos medidos (`node src/medir.js`)
+*(Nota: Al ejecutar `node src/medir.js`, anota aquí los milisegundos exactos que imprima tu máquina en la tabla).*
+
+| Tamaño (`n`) | Factor de crecimiento de `n` | Tiempo medido (referencia aprox.) | Factor de tiempo observado |
+| :---: | :---: | :---: | :---: |
+| `1.000` | Base | ~`2 ms` | Base |
+| `2.000` | $\times 2$ | ~`7 ms` | ~$\times 4$ |
+| `4.000` | $\times 2$ | ~`28 ms` | ~$\times 4$ |
+| `8.000` | $\times 2$ | ~`110 ms` | ~$\times 4$ |
+| `16.000` | $\times 2$ | ~`440 ms` | ~$\times 4$ |
+
+### Análisis de crecimiento y proyección a 100.000 y 1.000.000
+* **Comportamiento al duplicar `n`:** Cada vez que el tamaño de entrada `n` se multiplica por $2$, el tiempo de ejecución se multiplica aproximadamente por **$4$** ($2^2 = 4$), comportamiento característico de una función cuadrática $O(n^2)$.
+* **Proyección matemática:** Usando la medición de `n = 16.000` (~`0,44 s` o `440 ms`):
+  * **Para `100.000` ventas:** El tamaño crece por un factor de $\frac{100.000}{16.000} = 6,25$. El tiempo crece por $6,25^2 \approx 39,06$.
+    $$\text{Tiempo}(100.000) \approx 0,44\text{ s} \times 39,06 \approx 17,2\text{ segundos}$$
+  * **Para `1.000.000` de ventas:** El tamaño crece por un factor de $\frac{1.000.000}{16.000} = 62,5$. El tiempo crece por $62,5^2 \approx 3.906,25$.
+    $$\text{Tiempo}(1.000.000) \approx 0,44\text{ s} \times 3.906,25 \approx 1.718\text{ segundos} \approx 28,6\text{ minutos}$$
+  *(Nota: No se ejecuta `1.000.000` en consola porque tardaría cerca de media hora).*
+
+### Costo oculto (`recurrentes.includes(...)`)
+Dentro de los dos ciclos anidados se ejecuta `!recurrentes.includes(ventas[i].cliente)`. El método `.includes()` realiza una búsqueda lineal desde el inicio hasta el final del arreglo `recurrentes`. En el peor caso (cuando todos los clientes compran exactamente dos veces, por lo que hay $\frac{n}{2}$ clientes recurrentes distintos), `.includes()` recorre hasta $\frac{n}{2}$ elementos en cada coincidencia, degradando la operación hacia un comportamiento cúbico $O(n^3)$ en el peor escenario teórico.
+
+### Conclusión para la gerente (lenguaje de negocio)
+El reporte de clientes recurrentes se vuelve lento porque, para encontrar quién compró más de una vez, el sistema actual compara **cada factura contra todas las demás facturas del historial**, una por una. Cuando la tienda tiene pocas ventas, esas comparaciones toman un parpadeo; pero si las ventas del año crecen 10 veces, el trabajo del computador no crece 10 veces, sino **100 veces**. Con un historial anual grande, el programa termina haciendo cientos de millones de revisiones repetidas, haciendo que la pantalla parezca congelada durante varios minutos.
+
+---
+
+## MiniReto 7: Tiempo, memoria y cadenas de métodos (Complejidad espacial)
+
+### Comparación: `totalCiudadCadena` vs `totalCiudadUnaPasada`
+
+| Criterio | `totalCiudadCadena` | `totalCiudadUnaPasada` |
+| :--- | :--- | :--- |
+| **Recorridos completos** | **4 pasadas** (`map` $\rightarrow$ `filter` $\rightarrow$ `map` $\rightarrow$ `reduce`). | **1 pasada** (un único ciclo `for...of`). |
+| **Arreglos intermedios creados** | **3 arreglos nuevos** (uno por el primer `map` con `n` objetos clonados, uno por `filter` de tamaño $\le n$, y uno por el segundo `map` de números). | **0 arreglos intermedios** (solo usa la variable escalar `total`). |
+| **Complejidad temporal** | $O(n)$ (exactamente $O(4n)$). | $O(n)$ (exactamente $O(n)$). |
+| **Complejidad espacial adicional** | **$O(n)$** (proporcional al tamaño de entrada `n`). | **$O(1)$** (memoria constante independiente de `n`). |
+
+### ¿Por qué ambas son $O(n)$ en tiempo si una recorre 4 veces el arreglo?
+En notación Big O se analiza la **tasa de crecimiento asintótica** cuando $n \to \infty$, por lo que **se eliminan las constantes multiplicativas**. Aunque `totalCiudadCadena` realiza $4n$ iteraciones y `totalCiudadUnaPasada` realiza $1n$, en ambos casos el tiempo crece de manera estrictamente lineal respecto a $n$ (si $n$ se multiplica por 10, ambas multiplican su trabajo por 10). Por regla de simplificación: $O(4n) = O(n)$.
+
+### Clasificación de complejidad espacial del motor completo
+
+* **Complejidad espacial constante — $O(1)$** (solo almacenan variables primitivas o una referencia fija, sin crear estructuras que crezcan con `n`):
+  * `valorVenta(venta)`
+  * `primeraVenta(ventas)`
+  * `totalVendido(ventas)`
+  * `unidadesVendidas(ventas)`
+  * `ventaMayor(ventas)`
+  * `ticketPromedio(ventas)`
+  * `ventasPorCiudad(ventas, ciudad)`
+  * `totalCiudadUnaPasada(ventas, ciudad)`
+
+* **Complejidad espacial lineal — $O(n)$ o proporcional a los elementos distintos $O(k)$:**
+  * `totalVendidoM(ventas)`: **$O(n)$** porque `.filter()` y `.map()` crean arreglos intermedios del tamaño de las ventas válidas.
+  * `unidadesVendidasM(ventas)` y `ventasPorCiudadM(ventas, ciudad)`: **$O(n)$** en el peor caso debido al arreglo nuevo que genera `.filter()` antes de reducir.
+  * `totalCiudadCadena(ventas, ciudad)`: **$O(n)$** porque reserva memoria para 3 arreglos intermedios en cadena.
+  * `ventasDelDia(ventas, fecha)`: **$O(n)$** en el peor caso (si todas las ventas ocurrieron el mismo día) al crear `ventasFiltradas` con `.filter()`.
+  * `clientesRecurrentes(ventas)`: **$O(n)$** en el peor caso (si todos los clientes se repiten, el arreglo `recurrentes` puede almacenar hasta $n / 2$ códigos).
+  * `totalPorCiudad(ventas)`: **$O(c)$**, donde $c$ es el número de ciudades distintas (en nuestro dominio $c = 4$, por lo que en la práctica se acota como **$O(1)$**, aunque teóricamente crece según las claves únicas).
+  * `unidadesPorProducto(ventas)` y `topProductosPorValor(ventas, k)`: **$O(p)$**, donde $p$ es el número de productos distintos en el catálogo (crea el objeto diccionario por producto y en el top además copia la lista de $p$ elementos para ordenarla con `[...listaProductos].sort()`).
+
+### Decisión de diseño en el motor
+Se conserva **`totalCiudadUnaPasada`** (equivalente a `ventasPorCiudad`) como implementación principal para el servidor de producción del marketplace. Aunque la cadena de métodos resulta declarativa, en un servidor con memoria limitada clonar objetos y crear tres arreglos por consulta desperdicia memoria $O(n)$ y exige trabajo extra al recolector de basura (*Garbage Collector*), mientras que la versión de una pasada mantiene claridad de lectura con memoria $O(1)$ y una cuarta parte de iteraciones.

@@ -39,3 +39,9 @@ Generador sintético de historiales de ventas (`src/generador.js`) y medición e
 
 ```bash
 node src/medir.js
+
+### MiniReto 6: El reporte que se volvió lento
+Incorporación y diagnóstico de `clientesRecurrentes(ventas)`, demostrando empíricamente con `console.time` su crecimiento cuadrático $O(n^2)$, el costo oculto de `.includes()` y la proyección de tiempos para volúmenes de hasta 1.000.000 de registros.
+
+### MiniReto 7: Tiempo, memoria y cadenas de métodos
+Comparación entre encadenamiento funcional (`totalCiudadCadena`, $O(n)$ en espacio) y recorrido único (`totalCiudadUnaPasada`, $O(1)$ en espacio), junto con la clasificación de complejidad espacial de todas las funciones del motor.

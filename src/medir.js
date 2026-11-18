@@ -51,3 +51,18 @@ for (const n of tamanosCuadraticos) {
   clientesRecurrentes(muestra);
   console.timeEnd(etiqueta);
 }
+
+console.log("\n=== COMPARACIÓN CADENA VS UNA PASADA (10.000 VENTAS) ===");
+const muestra10k = generarVentas(10000);
+
+console.time("totalCiudadCadena (4 pasadas, 3 arreglos)");
+const resCadena = totalCiudadCadena(muestra10k, "Medellín");
+console.timeEnd("totalCiudadCadena (4 pasadas, 3 arreglos)");
+
+console.time("totalCiudadUnaPasada (1 pasada, 0 arreglos)");
+const resUnaPasada = totalCiudadUnaPasada(muestra10k, "Medellín");
+console.timeEnd("totalCiudadUnaPasada (1 pasada, 0 arreglos)");
+
+console.log(`Resultado cadena:     ${resCadena}`);
+console.log(`Resultado una pasada: ${resUnaPasada}`);
+console.log(`¿Coinciden exactamente?: ${resCadena === resUnaPasada ? "SÍ (OK)" : "NO"}`);
