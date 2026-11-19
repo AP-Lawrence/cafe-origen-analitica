@@ -5,7 +5,9 @@ const {
   totalVendidoContado,
   ventaMayorContado,
   totalPorCiudadContado, 
-  clientesRecurrentes
+  clientesRecurrentes,
+  totalCiudadCadena,
+  totalCiudadUnaPasada
 } = require('./analitica');
 
 const tamanos = [100, 1000, 10000, 100000];

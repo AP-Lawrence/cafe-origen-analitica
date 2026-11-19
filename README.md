@@ -45,3 +45,6 @@ Incorporación y diagnóstico de `clientesRecurrentes(ventas)`, demostrando emp�
 
 ### MiniReto 7: Tiempo, memoria y cadenas de métodos
 Comparación entre encadenamiento funcional (`totalCiudadCadena`, $O(n)$ en espacio) y recorrido único (`totalCiudadUnaPasada`, $O(1)$ en espacio), junto con la clasificación de complejidad espacial de todas las funciones del motor.
+
+### MiniReto 8: Analítica v0.2 - Informe de Rendimiento
+Consolidación del análisis de complejidad temporal y espacial de todo el motor en `RENDIMIENTO.md`, incluyendo mediciones con `10.000` registros, proyecciones a `1.000.000` de ventas, matriz de riesgos y plan de optimización lineal para `clientesRecurrentes`.

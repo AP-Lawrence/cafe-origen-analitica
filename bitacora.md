@@ -220,3 +220,13 @@ En notación Big O se analiza la **tasa de crecimiento asintótica** cuando $n \
 
 ### Decisión de diseño en el motor
 Se conserva **`totalCiudadUnaPasada`** (equivalente a `ventasPorCiudad`) como implementación principal para el servidor de producción del marketplace. Aunque la cadena de métodos resulta declarativa, en un servidor con memoria limitada clonar objetos y crear tres arreglos por consulta desperdicia memoria $O(n)$ y exige trabajo extra al recolector de basura (*Garbage Collector*), mientras que la versión de una pasada mantiene claridad de lectura con memoria $O(1)$ y una cuarta parte de iteraciones.
+
+---
+
+## MiniReto 8: Revisión por pares del informe de rendimiento (v0.2)
+
+### Observación recibida durante la revisión
+> *"En la tabla de `RENDIMIENTO.md`, clasificas `topProductosPorValor` con complejidad $O(n + p \log p)$, pero no aclaras qué pasaría si en el futuro el catálogo deja de tener 5 productos y crece al mismo ritmo que las ventas ($p \approx n$)."*
+
+### Respuesta y ajuste documentado
+La observación es acertada: en el escenario actual de Café Origen, el catálogo es fijo ($p = 5$), por lo que $p \log p$ es una constante pequeña y el término dominante es $O(n)$. Sin embargo, en un marketplace abierto donde cada venta pudiera corresponder a un producto único ($p = n$), el ordenamiento `.sort()` dominaría la ejecución y la complejidad general pasaría a ser **$O(n \log n)$** en tiempo y **$O(n)$** en espacio. Se deja documentada esta distinción en la bitácora como parámetro de monitoreo cuando crezca el catálogo.
