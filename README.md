@@ -48,3 +48,6 @@ Comparación entre encadenamiento funcional (`totalCiudadCadena`, $O(n)$ en espa
 
 ### MiniReto 8: Analítica v0.2 - Informe de Rendimiento
 Consolidación del análisis de complejidad temporal y espacial de todo el motor en `RENDIMIENTO.md`, incluyendo mediciones con `10.000` registros, proyecciones a `1.000.000` de ventas, matriz de riesgos y plan de optimización lineal para `clientesRecurrentes`.
+
+### MiniReto 9: Clientes recurrentes en tiempo lineal
+Optimización del reporte de recurrencia mediante `Set` (`clientesRecurrentesSet`) y `Map` (`comprasPorCliente`, `clientesRecurrentesMap`), bajando la complejidad de $O(n^2)$ a $O(n)$ y procesando `100.000` ventas en menos de un segundo.

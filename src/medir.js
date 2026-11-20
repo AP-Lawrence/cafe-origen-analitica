@@ -7,7 +7,9 @@ const {
   totalPorCiudadContado, 
   clientesRecurrentes,
   totalCiudadCadena,
-  totalCiudadUnaPasada
+  totalCiudadUnaPasada,
+  clientesRecurrentesSet,
+  clientesRecurrentesMap
 } = require('./analitica');
 
 const tamanos = [100, 1000, 10000, 100000];
@@ -68,3 +70,40 @@ console.timeEnd("totalCiudadUnaPasada (1 pasada, 0 arreglos)");
 console.log(`Resultado cadena:     ${resCadena}`);
 console.log(`Resultado una pasada: ${resUnaPasada}`);
 console.log(`¿Coinciden exactamente?: ${resCadena === resUnaPasada ? "SÍ (OK)" : "NO"}`);
+
+console.log("\n=== VERIFICACIÓN CLIENTES RECURRENTES: ORIGINAL VS SET VS MAP ===");
+
+function validarEquivalencia(nombre, datos) {
+  const rOrig = [...clientesRecurrentes(datos)].sort().join(',');
+  const rSet = [...clientesRecurrentesSet(datos)].sort().join(',');
+  const rMap = [...clientesRecurrentesMap(datos)].sort().join(',');
+  const ok = rOrig === rSet && rSet === rMap;
+  console.log(`[${ok ? "OK" : "DIFERENTE"}] ${nombre} (total recurrentes: ${clientesRecurrentesSet(datos).length})`);
+}
+
+validarEquivalencia("Datos Día 1 (12 ventas)", ventasDia1);
+validarEquivalencia("Muestra sintética (5.000 ventas)", generarVentas(5000));
+
+console.log("\n=== BENCHMARK: ORIGINAL O(n²) VS SET O(n) VS MAP O(n) ===");
+const tamanosLineales = [1000, 10000, 100000];
+
+for (const n of tamanosLineales) {
+  const muestra = generarVentas(n);
+  console.log(`\n--- Tamaño n = ${n.toLocaleString("es-CO")} ---`);
+
+  if (n <= 10000) {
+    console.time("Original O(n²)");
+    clientesRecurrentes(muestra);
+    console.timeEnd("Original O(n²)");
+  } else {
+    console.log("Original O(n²): omitida en 100.000 (supera varios segundos/minutos)");
+  }
+
+  console.time("Con Set O(n)");
+  clientesRecurrentesSet(muestra);
+  console.timeEnd("Con Set O(n)");
+
+  console.time("Con Map O(n)");
+  clientesRecurrentesMap(muestra);
+  console.timeEnd("Con Map O(n)");
+}
