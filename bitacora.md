@@ -268,3 +268,31 @@ La observación es acertada: en el escenario actual de Café Origen, el catálog
 ### Intercambio entre tiempo y memoria (*Time-Space Tradeoff*)
 * Al cambiar de ciclos anidados a `Set` y `Map`, reducimos el tiempo de ejecución de **$O(n^2)$ a $O(n)$**, procesando `100.000` ventas en pocas decenas de milisegundos (muy por debajo del límite de 1 segundo del marketplace).
 * El costo es en **memoria adicional $O(n)$**: en el peor caso (si casi todos los clientes son distintos o se repiten), `vistos`, `recurrentes` o el `Map` de conteos almacenan una entrada por cada cliente único. Ese consumo de memoria es acotado y totalmente justificable para evitar el bloqueo del servidor.
+
+---
+
+## MiniReto 10: Combos de regalo y frecuencias (`Map`)
+
+### Traza manual de `comboRegalo(catalogo, 87000)` (versión optimizada con `Map`)
+
+| Paso | Producto actual | `precio` | `complemento` (`87000 - precio`) | `¿vistos.has(complemento)?` | Estado de `vistos` / Retorno |
+| :---: | :--- | :---: | :---: | :---: | :--- |
+| 1 | Origen Nariño 250 g | `26000` | `61000` | No | `{ 26000 => Nariño 250 g }` |
+| 2 | Origen Huila 500 g | `42000` | `45000` | No | `{ 26000 => Nariño, 42000 => Huila 500 g }` |
+| 3 | Origen Sierra 500 g | `45000` | `42000` | **Sí** | Retorna `[Origen Huila 500 g, Origen Sierra 500 g]` |
+
+* **Pruebas adicionales:**
+  * `$61.000` $\rightarrow$ `[Origen Nariño 250 g ($26.000), Taza de cerámica ($35.000)]`.
+  * `$50.000` (sin combinación) $\rightarrow$ `null`.
+
+### Regla de desempate en `productoEstrellaPorCiudad(ventas)`
+Al comparar las apariciones de cada producto dentro de una ciudad se utiliza comparación estricta (`apariciones > maxApariciones`). En caso de empate (por ejemplo, en Cali tanto `Prensa francesa` como `Origen Sierra 500 g` aparecen 1 vez), **se conserva el primer producto que apareció en el historial de ventas**.
+
+### Clasificación de complejidad
+
+| Función | Temporal | Espacial | Justificación |
+| :--- | :---: | :---: | :--- |
+| `comboRegaloBruta` | $O(n^2)$ | $O(1)$ | Dos ciclos anidados prueban todos los pares posibles del catálogo sin memoria extra. |
+| `comboRegalo` (Map) | **$O(n)$** | $O(n)$ | Recorre el catálogo una sola vez; buscar (`has`) e insertar (`set`) en `Map` son operaciones $O(1)$. |
+| `productoEstrellaPorCiudad` | **$O(n)$** | $O(c \cdot p)$ | Un recorrido sobre las `n` ventas para contar frecuencias en `Map` anidados, seguido de un recorrido por los productos distintos de cada ciudad (siempre $\le n$). |
+| `primerClienteUnico` | **$O(n)$** | $O(n)$ | Realiza dos recorridos secuenciales sobre `ventas` ($O(2n) = O(n)$) apoyados en un `Map` de conteo con lecturas $O(1)$. |

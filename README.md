@@ -51,3 +51,6 @@ Consolidación del análisis de complejidad temporal y espacial de todo el motor
 
 ### MiniReto 9: Clientes recurrentes en tiempo lineal
 Optimización del reporte de recurrencia mediante `Set` (`clientesRecurrentesSet`) y `Map` (`comprasPorCliente`, `clientesRecurrentesMap`), bajando la complejidad de $O(n^2)$ a $O(n)$ y procesando `100.000` ventas en menos de un segundo.
+
+### MiniReto 10: Combos de regalo y frecuencias
+Incorporación del catálogo oficial en `src/catalogo.js` y tres análisis comerciales en tiempo lineal $O(n)$ mediante `Map`: búsqueda de complementos (`comboRegalo`), conteo de frecuencias por ciudad (`productoEstrellaPorCiudad`) y detección del primer comprador único (`primerClienteUnico`).

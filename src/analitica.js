@@ -279,6 +279,82 @@ function clientesRecurrentesMap(ventas) {
   return recurrentes;
 }
 
+function comboRegaloBruta(catalogo, valor) {
+  for (let i = 0; i < catalogo.length; i++) {
+    for (let j = i + 1; j < catalogo.length; j++) {
+      if (catalogo[i].precio + catalogo[j].precio === valor) {
+        return [catalogo[i], catalogo[j]];
+      }
+    }
+  }
+  return null;
+}
+
+function comboRegalo(catalogo, valor) {
+  const vistos = new Map();
+
+  for (const item of catalogo) {
+    const complemento = valor - item.precio;
+    if (vistos.has(complemento)) {
+      return [vistos.get(complemento), item];
+    }
+    vistos.set(item.precio, item);
+  }
+
+  return null;
+}
+
+function productoEstrellaPorCiudad(ventas) {
+  const frecuenciasPorCiudad = new Map();
+
+  for (const venta of ventas) {
+    if (venta.cantidad <= 0) continue;
+
+    const ciudad = normalizarCiudad(venta.ciudad);
+    const producto = venta.producto.trim();
+
+    if (!frecuenciasPorCiudad.has(ciudad)) {
+      frecuenciasPorCiudad.set(ciudad, new Map());
+    }
+
+    const conteoProductos = frecuenciasPorCiudad.get(ciudad);
+    conteoProductos.set(producto, (conteoProductos.get(producto) || 0) + 1);
+  }
+
+  const resultado = {};
+  for (const [ciudad, conteoProductos] of frecuenciasPorCiudad.entries()) {
+    let estrella = null;
+    let maxApariciones = 0;
+
+    for (const [producto, apariciones] of conteoProductos.entries()) {
+      if (apariciones > maxApariciones) {
+        maxApariciones = apariciones;
+        estrella = { producto, apariciones };
+      }
+    }
+
+    resultado[ciudad] = estrella;
+  }
+
+  return resultado;
+}
+
+function primerClienteUnico(ventas) {
+  const frecuencias = new Map();
+
+  for (const venta of ventas) {
+    frecuencias.set(venta.cliente, (frecuencias.get(venta.cliente) || 0) + 1);
+  }
+
+  for (const venta of ventas) {
+    if (frecuencias.get(venta.cliente) === 1) {
+      return venta.cliente;
+    }
+  }
+
+  return null;
+}
+
 if (require.main === module) {
   console.log("=== TOTAL POR CIUDAD ===");
   console.log(totalPorCiudad(ventas));
@@ -313,5 +389,9 @@ module.exports = {
     totalCiudadUnaPasada,
     clientesRecurrentesSet,
     comprasPorCliente,
-    clientesRecurrentesMap
+    clientesRecurrentesMap,
+    comboRegaloBruta,
+    comboRegalo,
+    productoEstrellaPorCiudad,
+    primerClienteUnico
 };

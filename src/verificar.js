@@ -1,3 +1,4 @@
+const catalogo = require('./catalogo');
 const ventas = require('./datos');
 const {
   totalVendido,
@@ -8,7 +9,11 @@ const {
   ventasPorCiudadM,
   totalPorCiudad,
   unidadesPorProducto,
-  topProductosPorValor
+  topProductosPorValor,
+  comboRegaloBruta,
+  comboRegalo,
+  productoEstrellaPorCiudad,
+  primerClienteUnico
 } = require('./analitica');
 
 const ordenOriginal = ventas.map((v) => v.id).join(',');
@@ -41,3 +46,15 @@ console.table(topProductosPorValor(ventas, 3));
 
 const ordenFinal = ventas.map((v) => v.id).join(',');
 comparar("Inmutabilidad del arreglo ventas", ordenOriginal, ordenFinal);
+
+console.log("\n=== VERIFICACIÓN COMBOS DE REGALO Y FRECUENCIAS ===");
+console.log("Combo $87.000 (Bruta):", comboRegaloBruta(catalogo, 87000));
+console.log("Combo $87.000 (Map):  ", comboRegalo(catalogo, 87000));
+console.log("Combo $61.000 (Map):  ", comboRegalo(catalogo, 61000));
+console.log("Combo $50.000 (Map):  ", comboRegalo(catalogo, 50000));
+
+console.log("\nProducto estrella por ciudad (Día 1):");
+console.log(productoEstrellaPorCiudad(ventas));
+
+console.log("\nPrimer cliente único (debe ser C04):", primerClienteUnico(ventas));
+console.log("Primer cliente único (vacío):", primerClienteUnico([]));
