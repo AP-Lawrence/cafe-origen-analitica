@@ -355,6 +355,85 @@ function primerClienteUnico(ventas) {
   return null;
 }
 
+function mejorSemanaBruta(dias, k = 7) {
+  if (!dias || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  let maxTotal = -Infinity;
+  let diaInicio = 1;
+
+  for (let i = 0; i <= dias.length - k; i++) {
+    let sumaActual = 0;
+    for (let j = i; j < i + k; j++) {
+      sumaActual += dias[j];
+    }
+    if (sumaActual > maxTotal) {
+      maxTotal = sumaActual;
+      diaInicio = i + 1;
+    }
+  }
+
+  return { diaInicio, total: maxTotal };
+}
+
+function mejorSemana(dias, k = 7) {
+  if (!dias || k <= 0 || k > dias.length) {
+    return null;
+  }
+
+  let sumaVentana = 0;
+  for (let i = 0; i < k; i++) {
+    sumaVentana += dias[i];
+  }
+
+  let maxTotal = sumaVentana;
+  let diaInicio = 1;
+
+  for (let i = k; i < dias.length; i++) {
+    sumaVentana = sumaVentana + dias[i] - dias[i - k];
+    if (sumaVentana > maxTotal) {
+      maxTotal = sumaVentana;
+      diaInicio = i - k + 2;
+    }
+  }
+
+  return { diaInicio, total: maxTotal };
+}
+
+function parMasCercano(catalogo, presupuesto) {
+  if (!catalogo || catalogo.length < 2) {
+    return null;
+  }
+
+  const ordenados = [...catalogo].sort((a, b) => a.precio - b.precio);
+
+  let izq = 0;
+  let der = ordenados.length - 1;
+  let mejorSuma = -1;
+  let mejorPar = null;
+
+  while (izq < der) {
+    const suma = ordenados[izq].precio + ordenados[der].precio;
+
+    if (suma <= presupuesto) {
+      if (suma > mejorSuma) {
+        mejorSuma = suma;
+        mejorPar = {
+          productos: [ordenados[izq], ordenados[der]],
+          total: suma
+        };
+      }
+      if (suma === presupuesto) break;
+      izq++;
+    } else {
+      der--;
+    }
+  }
+
+  return mejorPar;
+}
+
 if (require.main === module) {
   console.log("=== TOTAL POR CIUDAD ===");
   console.log(totalPorCiudad(ventas));
@@ -393,5 +472,8 @@ module.exports = {
     comboRegaloBruta,
     comboRegalo,
     productoEstrellaPorCiudad,
-    primerClienteUnico
+    primerClienteUnico,
+    mejorSemanaBruta,
+    mejorSemana,
+    parMasCercano
 };

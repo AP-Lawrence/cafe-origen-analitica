@@ -296,3 +296,44 @@ Al comparar las apariciones de cada producto dentro de una ciudad se utiliza com
 | `comboRegalo` (Map) | **$O(n)$** | $O(n)$ | Recorre el catálogo una sola vez; buscar (`has`) e insertar (`set`) en `Map` son operaciones $O(1)$. |
 | `productoEstrellaPorCiudad` | **$O(n)$** | $O(c \cdot p)$ | Un recorrido sobre las `n` ventas para contar frecuencias en `Map` anidados, seguido de un recorrido por los productos distintos de cada ciudad (siempre $\le n$). |
 | `primerClienteUnico` | **$O(n)$** | $O(n)$ | Realiza dos recorridos secuenciales sobre `ventas` ($O(2n) = O(n)$) apoyados en un `Map` de conteo con lecturas $O(1)$. |
+
+---
+
+## MiniReto 11: La mejor racha y el presupuesto exacto (Ventana deslizante y Dos punteros)
+
+### Las tres primeras posiciones de la ventana deslizante (`k = 7`, septiembre)
+
+* **Posición 1 (Días 1 al 7):** `[320, 410, 280, 390, 510, 620, 700]`
+  * Cálculo inicial: $320 + 410 + 280 + 390 + 510 + 620 + 700 = \mathbf{3.230}$ (máximo parcial: `3.230`, inicia día `1`).
+* **Posición 2 (Días 2 al 8):** `[410, 280, 390, 510, 620, 700, 300]`
+  * Sale `320` (día 1), entra `300` (día 8): $3.230 - 320 + 300 = \mathbf{3.210}$.
+* **Posición 3 (Días 3 al 9):** `[280, 390, 510, 620, 700, 300, 290]`
+  * Sale `410` (día 2), entra `290` (día 9): $3.210 - 410 + 290 = \mathbf{3.090}$.
+
+* **Mejor semana de septiembre:** Inicia en el **Día 24** (del 24 al 30 de septiembre: `[440, 500, 590, 650, 720, 400, 370]`) con un total de **`3.670`** (miles de pesos, es decir, `$3.670.000`).
+
+### Traza de dos punteros: `parMasCercano(catalogo, 100000)`
+Catálogo ordenado ascendente por precio:
+`[0: 18k (Filtros), 1: 26k (Nariño), 2: 35k (Taza), 3: 42k (Huila 500g), 4: 45k (Sierra), 5: 79k (Huila 1kg), 6: 95k (Prensa), 7: 120k (Molino)]`
+
+| Paso | `izq` (precio) | `der` (precio) | Suma | Decisión y motivo del movimiento | Mejor par guardado |
+| :---: | :---: | :---: | :---: | :--- | :--- |
+| 1 | `0` (`18k`) | `7` (`120k`) | `138k` | Supera `100k`: se reduce el tope moviendo `der--` para bajar la suma. | `null` |
+| 2 | `0` (`18k`) | `6` (`95k`) | `113k` | Supera `100k`: se mueve `der--` porque cualquier `izq` mayor daría más. | `null` |
+| 3 | `0` (`18k`) | `5` (`79k`) | `97k` | $\le 100k$ y supera el mejor actual: se guarda y se mueve `izq++` buscando acercarse más. | `Filtros + Huila 1kg (97k)` |
+| 4 | `1` (`26k`) | `5` (`79k`) | `105k` | Supera `100k`: se mueve `der--` para reducir la suma. | `Filtros + Huila 1kg (97k)` |
+| 5 | `1` (`26k`) | `4` (`45k`) | `71k` | $\le 100k$ (no mejora `97k`): se mueve `izq++` para subir la suma. | `Filtros + Huila 1kg (97k)` |
+| 6 | `2` (`35k`) | `4` (`45k`) | `80k` | $\le 100k$ (no mejora `97k`): se mueve `izq++`. | `Filtros + Huila 1kg (97k)` |
+| 7 | `3` (`42k`) | `4` (`45k`) | `87k` | $\le 100k$ (no mejora `97k`): se mueve `izq++` $\rightarrow$ `izq === der` (fin). | **`Filtros + Huila 1kg (97k)`** |
+
+* **Pruebas adicionales:**
+  * `$140.000` $\rightarrow$ `Origen Sierra 500 g ($45.000) + Prensa francesa ($95.000) = $140.000`.
+  * `$40.000` $\rightarrow$ `null` (el par más económico suma `$44.000`).
+
+### Clasificación de complejidad
+
+| Función | Temporal | Espacial | Justificación |
+| :--- | :---: | :---: | :--- |
+| `mejorSemanaBruta(dias, k)` | $O(n \cdot k)$ | $O(1)$ | Por cada posición válida recalcula `k` sumas desde cero (con `k` grande se comporta como $O(n^2)$). |
+| `mejorSemana(dias, k)` | **$O(n)$** | $O(1)$ | Suma los primeros `k` días una vez y luego hace exactamente una suma y una resta por cada día restante (`n` pasos totales). |
+| `parMasCercano(catalogo, p)` | **$O(n \log n)$** | $O(n)$ | El recorrido de dos punteros es $O(n)$, pero ordenar la copia del catálogo con `.sort()` cuesta $O(n \log n)$, término dominante en tiempo; copiar el arreglo cuesta $O(n)$ en memoria. |

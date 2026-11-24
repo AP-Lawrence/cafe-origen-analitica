@@ -54,3 +54,6 @@ Optimización del reporte de recurrencia mediante `Set` (`clientesRecurrentesSet
 
 ### MiniReto 10: Combos de regalo y frecuencias
 Incorporación del catálogo oficial en `src/catalogo.js` y tres análisis comerciales en tiempo lineal $O(n)$ mediante `Map`: búsqueda de complementos (`comboRegalo`), conteo de frecuencias por ciudad (`productoEstrellaPorCiudad`) y detección del primer comprador único (`primerClienteUnico`).
+
+### MiniReto 11: La mejor racha y el presupuesto exacto
+Análisis de rachas de ventas con ventana deslizante en tiempo lineal (`mejorSemana`, $O(n)$) y búsqueda del par de productos más cercano a un presupuesto con técnica de dos punteros (`parMasCercano`, $O(n \log n)$ por ordenamiento).

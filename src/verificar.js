@@ -13,7 +13,10 @@ const {
   comboRegaloBruta,
   comboRegalo,
   productoEstrellaPorCiudad,
-  primerClienteUnico
+  primerClienteUnico,
+  mejorSemanaBruta,
+  mejorSemana,
+  parMasCercano
 } = require('./analitica');
 
 const ordenOriginal = ventas.map((v) => v.id).join(',');
@@ -58,3 +61,35 @@ console.log(productoEstrellaPorCiudad(ventas));
 
 console.log("\nPrimer cliente único (debe ser C04):", primerClienteUnico(ventas));
 console.log("Primer cliente único (vacío):", primerClienteUnico([]));
+
+console.log("\n=== VERIFICACIÓN VENTANA DESLIZANTE Y DOS PUNTEROS ===");
+
+const ventasDiarias = [
+  320, 410, 280, 390, 510, 620, 700, 300, 290, 450,
+  480, 530, 610, 680, 350, 330, 420, 470, 560, 640,
+  710, 380, 360, 440, 500, 590, 650, 720, 400, 370
+];
+
+const resSepBruta = mejorSemanaBruta(ventasDiarias, 7);
+const resSepVentana = mejorSemana(ventasDiarias, 7);
+console.log("Septiembre (Bruta):  ", resSepBruta);
+console.log("Septiembre (Ventana):", resSepVentana);
+comparar("Mejor semana septiembre (total)", resSepBruta.total, resSepVentana.total);
+comparar("Mejor semana septiembre (día inicio)", resSepBruta.diaInicio, resSepVentana.diaInicio);
+console.log("Caso borde k > días:", mejorSemana(ventasDiarias, 40));
+
+const dias100k = Array.from({ length: 100000 }, () => Math.floor(Math.random() * 500) + 200);
+console.log("\nBenchmark 100.000 días (k = 1.000):");
+console.time("mejorSemanaBruta O(n*k)");
+const r100kBruta = mejorSemanaBruta(dias100k, 1000);
+console.timeEnd("mejorSemanaBruta O(n*k)");
+
+console.time("mejorSemana Ventana O(n)");
+const r100kVentana = mejorSemana(dias100k, 1000);
+console.timeEnd("mejorSemana Ventana O(n)");
+comparar("100.000 días (total)", r100kBruta.total, r100kVentana.total);
+
+console.log("\nPruebas parMasCercano (dos punteros):");
+console.log("Presupuesto $100.000:", parMasCercano(catalogo, 100000));
+console.log("Presupuesto $140.000:", parMasCercano(catalogo, 140000));
+console.log("Presupuesto $40.000: ", parMasCercano(catalogo, 40000));
