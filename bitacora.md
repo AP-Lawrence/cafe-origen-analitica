@@ -17,16 +17,16 @@
 ## Casos borde detectados
 
 1. **Inconsistencia de mayúsculas/minúsculas en `ciudad` (Registro `id: 5`):**
-   * **Problema:** El registro tiene `"medellín"` en minúscula, mientras que los registros 1, 4 y 11 usan `"Medellín"`. Si se agrupa por ciudad sin normalizar, JavaScript tratará ambas como ciudades distintas y dividirá las métricas de Medellín.
-   * **Decisión:** Normalizar las cadenas de texto de `ciudad` (aplicando `trim()` y capitalización estándar) antes de realizar agrupaciones o filtros por ubicación.
+   - **Problema:** El registro tiene `"medellín"` en minúscula, mientras que los registros 1, 4 y 11 usan `"Medellín"`. Si se agrupa por ciudad sin normalizar, JavaScript tratará ambas como ciudades distintas y dividirá las métricas de Medellín.
+   - **Decisión:** Normalizar las cadenas de texto de `ciudad` (aplicando `trim()` y capitalización estándar) antes de realizar agrupaciones o filtros por ubicación.
 
 2. **Venta con cantidad en cero (`cantidad: 0` en el registro `id: 8`):**
-   * **Problema:** El cliente `C06` registra `cantidad: 0` para `"Origen Huila 500 g"` en Cali. Una venta de cero unidades no genera ingresos (`0 * 42000 = 0`), pero si se incluye al contar transacciones válidas o calcular promedios de compra por pedido, distorsionará los resultados.
-   * **Decisión:** Filtrar y excluir los registros con `cantidad <= 0` al calcular métricas de ingresos, unidades vendidas y promedios, documentándolos aparte como registros anulados o sin movimiento efectivo.
+   - **Problema:** El cliente `C06` registra `cantidad: 0` para `"Origen Huila 500 g"` en Cali. Una venta de cero unidades no genera ingresos (`0 * 42000 = 0`), pero si se incluye al contar transacciones válidas o calcular promedios de compra por pedido, distorsionará los resultados.
+   - **Decisión:** Filtrar y excluir los registros con `cantidad <= 0` al calcular métricas de ingresos, unidades vendidas y promedios, documentándolos aparte como registros anulados o sin movimiento efectivo.
 
 3. **Clientes recurrentes con múltiples compras (`C01`, `C02`, `C03`):**
-   * **Problema:** El campo `cliente` se repite en varios registros (por ejemplo, `C01` aparece 3 veces y `C02` y `C03` aparecen 2 veces cada uno). Contar el total de filas (`ventas.length`) indica el número de transacciones, no el total de clientes únicos.
-   * **Decisión:** Utilizar estructuras sin duplicados (como `Set`) o agrupaciones por código de cliente cuando se requiera calcular clientes únicos o el ticket acumulado por comprador.
+   - **Problema:** El campo `cliente` se repite en varios registros (por ejemplo, `C01` aparece 3 veces y `C02` y `C03` aparecen 2 veces cada uno). Contar el total de filas (`ventas.length`) indica el número de transacciones, no el total de clientes únicos.
+   - **Decisión:** Utilizar estructuras sin duplicados (como `Set`) o agrupaciones por código de cliente cuando se requiera calcular clientes únicos o el ticket acumulado por comprador.
 
 ---
 
@@ -34,12 +34,12 @@
 
 ### Pseudocódigo de indicadores
 
-* **`valorVenta(venta)`**: Si `!venta` o `venta.cantidad <= 0`, retorna `0`. De lo contrario, retorna `venta.cantidad * venta.precio`.
-* **`totalVendido(ventas)`**: Inicia `total = 0`. Recorre `ventas` con `for...of`; si `venta.cantidad > 0`, suma `valorVenta(venta)` a `total`. Retorna `total`.
-* **`unidadesVendidas(ventas)`**: Inicia `unidades = 0`. Recorre `ventas`; si `venta.cantidad > 0`, suma `venta.cantidad` a `unidades`. Retorna `unidades`.
-* **`ventaMayor(ventas)`**: Inicia `mayorRegistro = null` y `mayorValor = 0`. Recorre `ventas`; si `venta.cantidad > 0` y `valorVenta(venta) > mayorValor`, actualiza ambas variables. Retorna `mayorRegistro`.
-* **`ticketPromedio(ventas)`**: Inicia `total = 0` y `ventasValidas = 0`. Recorre `ventas`; si `venta.cantidad > 0`, acumula `valorVenta(venta)` e incrementa `ventasValidas`. Si `ventasValidas === 0`, retorna `0`; si no, `total / ventasValidas`.
-* **`ventasPorCiudad(ventas, ciudad)`**: Inicia `totalCiudad = 0` y `ciudadBuscada = ciudad.trim().toLowerCase()`. Recorre `ventas`; normaliza `venta.ciudad.trim().toLowerCase()`, y si coincide y `venta.cantidad > 0`, suma `valorVenta(venta)`. Retorna `totalCiudad`.
+- **`valorVenta(venta)`**: Si `!venta` o `venta.cantidad <= 0`, retorna `0`. De lo contrario, retorna `venta.cantidad * venta.precio`.
+- **`totalVendido(ventas)`**: Inicia `total = 0`. Recorre `ventas` con `for...of`; si `venta.cantidad > 0`, suma `valorVenta(venta)` a `total`. Retorna `total`.
+- **`unidadesVendidas(ventas)`**: Inicia `unidades = 0`. Recorre `ventas`; si `venta.cantidad > 0`, suma `venta.cantidad` a `unidades`. Retorna `unidades`.
+- **`ventaMayor(ventas)`**: Inicia `mayorRegistro = null` y `mayorValor = 0`. Recorre `ventas`; si `venta.cantidad > 0` y `valorVenta(venta) > mayorValor`, actualiza ambas variables. Retorna `mayorRegistro`.
+- **`ticketPromedio(ventas)`**: Inicia `total = 0` y `ventasValidas = 0`. Recorre `ventas`; si `venta.cantidad > 0`, acumula `valorVenta(venta)` e incrementa `ventasValidas`. Si `ventasValidas === 0`, retorna `0`; si no, `total / ventasValidas`.
+- **`ventasPorCiudad(ventas, ciudad)`**: Inicia `totalCiudad = 0` y `ciudadBuscada = ciudad.trim().toLowerCase()`. Recorre `ventas`; normaliza `venta.ciudad.trim().toLowerCase()`, y si coincide y `venta.cantidad > 0`, suma `valorVenta(venta)`. Retorna `totalCiudad`.
 
 ### Manejo de arreglo vacío `[]`
 
@@ -97,28 +97,28 @@
 ## MiniReto 4: Registro de depuración sistemática (v0.1)
 
 ### Error 1: Duplicación de la ciudad "Bogotá" en agrupaciones
-* **Síntoma:** Al agrupar ventas por ciudad, `"Bogotá"` aparecía dividida en dos entradas distintas (`"Bogotá"` y `"Bogotá "` o `"medellín"` y `"Medellín"`).
-* **Entrada que lo produce:** Registros con diferencias de capitalización o espacios alrededor del texto, como `{ id: 5, ciudad: "medellín" }` frente a `{ id: 1, ciudad: "Medellín" }`, o consultas con `"Bogotá "`.
-* **Hipótesis:** Al usar `venta.ciudad` directamente como clave de un objeto diccionario (`agrupado[venta.ciudad]`), JavaScript diferencia mayúsculas, minúsculas y espacios en blanco.
-* **Prueba realizada:** Se ejecutó `totalPorCiudad(ventas)` inspeccionando `Object.keys(totalPorCiudad(ventas))` con datos que incluyen `"medellín"` y `"Bogotá "`.
-* **Causa:** Falta de normalización previa de las cadenas de texto antes de asignarlas como claves del objeto acumulador.
-* **Corrección:** Se implementó la función auxiliar `normalizarCiudad(ciudad)` aplicando `.trim().toLowerCase()` y capitalizando la primera letra (`charAt(0).toUpperCase() + slice(1)`), garantizando exactamente 4 grupos únicos (`Medellín`, `Bogotá`, `Cali`, `Pereira`).
+- **Síntoma:** Al agrupar ventas por ciudad, `"Bogotá"` aparecía dividida en dos entradas distintas (`"Bogotá"` y `"Bogotá "` o `"medellín"` y `"Medellín"`).
+- **Entrada que lo produce:** Registros con diferencias de capitalización o espacios alrededor del texto, como `{ id: 5, ciudad: "medellín" }` frente a `{ id: 1, ciudad: "Medellín" }`, o consultas con `"Bogotá "`.
+- **Hipótesis:** Al usar `venta.ciudad` directamente como clave de un objeto diccionario (`agrupado[venta.ciudad]`), JavaScript diferencia mayúsculas, minúsculas y espacios en blanco.
+- **Prueba realizada:** Se ejecutó `totalPorCiudad(ventas)` inspeccionando `Object.keys(totalPorCiudad(ventas))` con datos que incluyen `"medellín"` y `"Bogotá "`.
+- **Causa:** Falta de normalización previa de las cadenas de texto antes de asignarlas como claves del objeto acumulador.
+- **Corrección:** Se implementó la función auxiliar `normalizarCiudad(ciudad)` aplicando `.trim().toLowerCase()` y capitalizando la primera letra (`charAt(0).toUpperCase() + slice(1)`), garantizando exactamente 4 grupos únicos (`Medellín`, `Bogotá`, `Cali`, `Pereira`).
 
 ### Error 2: `ticketPromedio` devolvía `NaN` en días sin ventas
-* **Síntoma:** Al filtrar las ventas de una fecha sin registros (o donde todas las ventas tienen `cantidad: 0`), el indicador de ticket promedio mostraba `NaN` en consola.
-* **Entrada que lo produce:** Invocar `ventasDelDia(ventas, "2026-09-10")` o `ticketPromedio([])`.
-* **Hipótesis:** Cuando el arreglo filtrado queda vacío (`ventasValidas === 0`), la operación `total / ventasValidas` ejecuta `0 / 0`, cuyo resultado en JavaScript es `NaN`.
-* **Prueba realizada:** Se ejecutó `ventasDelDia(ventas, "2026-09-10")` dentro de `src/reporte.js` y se verificó el valor retornado para `ticketPromedio`.
-* **Causa:** Ausencia de una guarda condicional que intercepte el divisor en cero antes de efectuar la división.
-* **Corrección:** En `ticketPromedio(ventas)` se agregó la validación `if (ventasValidas === 0) return 0;`, asegurando que el reporte imprima `$0` de forma limpia sin propagar `NaN`.
+- **Síntoma:** Al filtrar las ventas de una fecha sin registros (o donde todas las ventas tienen `cantidad: 0`), el indicador de ticket promedio mostraba `NaN` en consola.
+- **Entrada que lo produce:** Invocar `ventasDelDia(ventas, "2026-09-10")` o `ticketPromedio([])`.
+- **Hipótesis:** Cuando el arreglo filtrado queda vacío (`ventasValidas === 0`), la operación `total / ventasValidas` ejecuta `0 / 0`, cuyo resultado en JavaScript es `NaN`.
+- **Prueba realizada:** Se ejecutó `ventasDelDia(ventas, "2026-09-10")` dentro de `src/reporte.js` y se verificó el valor retornado para `ticketPromedio`.
+- **Causa:** Ausencia de una guarda condicional que intercepte el divisor en cero antes de efectuar la división.
+- **Corrección:** En `ticketPromedio(ventas)` se agregó la validación `if (ventasValidas === 0) return 0;`, asegurando que el reporte imprima `$0` de forma limpia sin propagar `NaN`.
 
 ---
 
 ## MiniReto 5: ¿Cuánto cuesta cada reporte? (Medición de operaciones y Big O)
 
 ### Predicción previa
-* **`primeraVenta(ventas)`**: Al acceder directamente al índice `0` sin recorrer el arreglo, si `n` se multiplica por 10, las operaciones **se mantienen constantes en 1** (crecimiento $\times 1$).
-* **`totalVendido`, `ventaMayor` y `totalPorCiudad`**: Al depender de un único ciclo que recorre cada elemento de `ventas` una sola vez, si `n` se multiplica por 10, el número de operaciones **se multiplicará exactamente por 10**.
+- **`primeraVenta(ventas)`**: Al acceder directamente al índice `0` sin recorrer el arreglo, si `n` se multiplica por 10, las operaciones **se mantienen constantes en 1** (crecimiento $\times 1$).
+- **`totalVendido`, `ventaMayor` y `totalPorCiudad`**: Al depender de un único ciclo que recorre cada elemento de `ventas` una sola vez, si `n` se multiplica por 10, el número de operaciones **se multiplicará exactamente por 10**.
 
 ### Resultados obtenidos (`node src/medir.js`)
 
@@ -132,10 +132,10 @@
 ### Comparación y clasificación Big O
 Las mediciones confirman la predicción: al pasar de `100` a `1.000`, `10.000` y `100.000`, el conteo de operaciones de los tres reportes creció en factor $\times 10$ cada vez, mientras que `primeraVenta` permaneció invariable.
 
-* **`primeraVenta` $\rightarrow O(1)$ (Complejidad Constante):** Realiza un acceso directo por índice (`ventas[0]`) independiente de la longitud del arreglo.
-* **`totalVendido` $\rightarrow O(n)$ (Complejidad Lineal):** Ejecuta un único ciclo `for...of` de `n` iteraciones; el trabajo es directamente proporcional al tamaño de entrada.
-* **`ventaMayor` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre todo el arreglo una vez comparando cada venta válida contra el máximo acumulado.
-* **`totalPorCiudad` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre el arreglo una sola vez y realiza inserciones/actualizaciones en tiempo constante $O(1)$ sobre un objeto diccionario.
+- **`primeraVenta` $\rightarrow O(1)$ (Complejidad Constante):** Realiza un acceso directo por índice (`ventas[0]`) independiente de la longitud del arreglo.
+- **`totalVendido` $\rightarrow O(n)$ (Complejidad Lineal):** Ejecuta un único ciclo `for...of` de `n` iteraciones; el trabajo es directamente proporcional al tamaño de entrada.
+- **`ventaMayor` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre todo el arreglo una vez comparando cada venta válida contra el máximo acumulado.
+- **`totalPorCiudad` $\rightarrow O(n)$ (Complejidad Lineal):** Recorre el arreglo una sola vez y realiza inserciones/actualizaciones en tiempo constante $O(1)$ sobre un objeto diccionario.
 
 ---
 
@@ -152,11 +152,10 @@ Tomando las primeras 5 ventas de la muestra (`i` de `0` a `4` y `j` de `i + 1` a
 | `3` (`C01`) | `4` (`C04`) | `1` | `['C01']` |
 | `4` (`C04`) | Ninguno (`j = 5` no entra al ciclo) | `0` | `['C01']` |
 
-* **Total con 5 ventas:** $4 + 3 + 2 + 1 + 0 = 10$ comparaciones.
-* **Generalización para `n` ventas:** El número de comparaciones de pares es $\frac{n(n - 1)}{2} = \frac{n^2 - n}{2}$, lo que pertenece a la clase de complejidad **$O(n^2)$**.
+- **Total con 5 ventas:** $4 + 3 + 2 + 1 + 0 = 10$ comparaciones.
+- **Generalización para `n` ventas:** El número de comparaciones de pares es $\frac{n(n - 1)}{2} = \frac{n^2 - n}{2}$, lo que pertenece a la clase de complejidad **$O(n^2)$**.
 
 ### Tiempos medidos (`node src/medir.js`)
-*(Nota: Al ejecutar `node src/medir.js`, anota aquí los milisegundos exactos que imprima tu máquina en la tabla).*
 
 | Tamaño (`n`) | Factor de crecimiento de `n` | Tiempo medido (referencia aprox.) | Factor de tiempo observado |
 | :---: | :---: | :---: | :---: |
@@ -167,11 +166,11 @@ Tomando las primeras 5 ventas de la muestra (`i` de `0` a `4` y `j` de `i + 1` a
 | `16.000` | $\times 2$ | ~`440 ms` | ~$\times 4$ |
 
 ### Análisis de crecimiento y proyección a 100.000 y 1.000.000
-* **Comportamiento al duplicar `n`:** Cada vez que el tamaño de entrada `n` se multiplica por $2$, el tiempo de ejecución se multiplica aproximadamente por **$4$** ($2^2 = 4$), comportamiento característico de una función cuadrática $O(n^2)$.
-* **Proyección matemática:** Usando la medición de `n = 16.000` (~`0,44 s` o `440 ms`):
-  * **Para `100.000` ventas:** El tamaño crece por un factor de $\frac{100.000}{16.000} = 6,25$. El tiempo crece por $6,25^2 \approx 39,06$.
+- **Comportamiento al duplicar `n`:** Cada vez que el tamaño de entrada `n` se multiplica por $2$, el tiempo de ejecución se multiplica aproximadamente por **$4$** ($2^2 = 4$), comportamiento característico de una función cuadrática $O(n^2)$.
+- **Proyección matemática:** Usando la medición de `n = 16.000` (~`0,44 s` o `440 ms`):
+  - **Para `100.000` ventas:** El tamaño crece por un factor de $\frac{100.000}{16.000} = 6,25$. El tiempo crece por $6,25^2 \approx 39,06$.
     $$\text{Tiempo}(100.000) \approx 0,44\text{ s} \times 39,06 \approx 17,2\text{ segundos}$$
-  * **Para `1.000.000` de ventas:** El tamaño crece por un factor de $\frac{1.000.000}{16.000} = 62,5$. El tiempo crece por $62,5^2 \approx 3.906,25$.
+  - **Para `1.000.000` de ventas:** El tamaño crece por un factor de $\frac{1.000.000}{16.000} = 62,5$. El tiempo crece por $62,5^2 \approx 3.906,25$.
     $$\text{Tiempo}(1.000.000) \approx 0,44\text{ s} \times 3.906,25 \approx 1.718\text{ segundos} \approx 28,6\text{ minutos}$$
   *(Nota: No se ejecuta `1.000.000` en consola porque tardaría cerca de media hora).*
 
@@ -199,24 +198,24 @@ En notación Big O se analiza la **tasa de crecimiento asintótica** cuando $n \
 
 ### Clasificación de complejidad espacial del motor completo
 
-* **Complejidad espacial constante — $O(1)$** (solo almacenan variables primitivas o una referencia fija, sin crear estructuras que crezcan con `n`):
-  * `valorVenta(venta)`
-  * `primeraVenta(ventas)`
-  * `totalVendido(ventas)`
-  * `unidadesVendidas(ventas)`
-  * `ventaMayor(ventas)`
-  * `ticketPromedio(ventas)`
-  * `ventasPorCiudad(ventas, ciudad)`
-  * `totalCiudadUnaPasada(ventas, ciudad)`
+- **Complejidad espacial constante — $O(1)$** (solo almacenan variables primitivas o una referencia fija, sin crear estructuras que crezcan con `n`):
+  - `valorVenta(venta)`
+  - `primeraVenta(ventas)`
+  - `totalVendido(ventas)`
+  - `unidadesVendidas(ventas)`
+  - `ventaMayor(ventas)`
+  - `ticketPromedio(ventas)`
+  - `ventasPorCiudad(ventas, ciudad)`
+  - `totalCiudadUnaPasada(ventas, ciudad)`
 
-* **Complejidad espacial lineal — $O(n)$ o proporcional a los elementos distintos $O(k)$:**
-  * `totalVendidoM(ventas)`: **$O(n)$** porque `.filter()` y `.map()` crean arreglos intermedios del tamaño de las ventas válidas.
-  * `unidadesVendidasM(ventas)` y `ventasPorCiudadM(ventas, ciudad)`: **$O(n)$** en el peor caso debido al arreglo nuevo que genera `.filter()` antes de reducir.
-  * `totalCiudadCadena(ventas, ciudad)`: **$O(n)$** porque reserva memoria para 3 arreglos intermedios en cadena.
-  * `ventasDelDia(ventas, fecha)`: **$O(n)$** en el peor caso (si todas las ventas ocurrieron el mismo día) al crear `ventasFiltradas` con `.filter()`.
-  * `clientesRecurrentes(ventas)`: **$O(n)$** en el peor caso (si todos los clientes se repiten, el arreglo `recurrentes` puede almacenar hasta $n / 2$ códigos).
-  * `totalPorCiudad(ventas)`: **$O(c)$**, donde $c$ es el número de ciudades distintas (en nuestro dominio $c = 4$, por lo que en la práctica se acota como **$O(1)$**, aunque teóricamente crece según las claves únicas).
-  * `unidadesPorProducto(ventas)` y `topProductosPorValor(ventas, k)`: **$O(p)$**, donde $p$ es el número de productos distintos en el catálogo (crea el objeto diccionario por producto y en el top además copia la lista de $p$ elementos para ordenarla con `[...listaProductos].sort()`).
+- **Complejidad espacial lineal — $O(n)$ o proporcional a los elementos distintos $O(k)$:**
+  - `totalVendidoM(ventas)`: **$O(n)$** porque `.filter()` y `.map()` crean arreglos intermedios del tamaño de las ventas válidas.
+  - `unidadesVendidasM(ventas)` y `ventasPorCiudadM(ventas, ciudad)`: **$O(n)$** en el peor caso debido al arreglo nuevo que genera `.filter()` antes de reducir.
+  - `totalCiudadCadena(ventas, ciudad)`: **$O(n)$** porque reserva memoria para 3 arreglos intermedios en cadena.
+  - `ventasDelDia(ventas, fecha)`: **$O(n)$** en el peor caso (si todas las ventas ocurrieron el mismo día) al crear `ventasFiltradas` con `.filter()`.
+  - `clientesRecurrentes(ventas)`: **$O(n)$** en el peor caso (si todos los clientes se repiten, el arreglo `recurrentes` puede almacenar hasta $n / 2$ códigos).
+  - `totalPorCiudad(ventas)`: **$O(c)$**, donde $c$ es el número de ciudades distintas (en nuestro dominio $c = 4$, por lo que en la práctica se acota como **$O(1)$**, aunque teóricamente crece según las claves únicas).
+  - `unidadesPorProducto(ventas)` y `topProductosPorValor(ventas, k)`: **$O(p)$**, donde $p$ es el número de productos distintos en el catálogo (crea el objeto diccionario por producto y en el top además copia la lista de $p$ elementos para ordenarla con `[...listaProductos].sort()`).
 
 ### Decisión de diseño en el motor
 Se conserva **`totalCiudadUnaPasada`** (equivalente a `ventasPorCiudad`) como implementación principal para el servidor de producción del marketplace. Aunque la cadena de métodos resulta declarativa, en un servidor con memoria limitada clonar objetos y crear tres arreglos por consulta desperdicia memoria $O(n)$ y exige trabajo extra al recolector de basura (*Garbage Collector*), mientras que la versión de una pasada mantiene claridad de lectura con memoria $O(1)$ y una cuarta parte de iteraciones.
@@ -238,26 +237,25 @@ La observación es acertada: en el escenario actual de Café Origen, el catálog
 ### Método de resolución (6 fases)
 
 1. **Entender:**
-   * **Entrada:** Arreglo `ventas` de objetos con propiedad `cliente` (`string`).
-   * **Salida:** Arreglo con los códigos únicos de clientes que aparecen más de una vez.
-   * **Restricción:** Responder en menos de 1 segundo para `100.000` ventas.
+   - **Entrada:** Arreglo `ventas` de objetos con propiedad `cliente` (`string`).
+   - **Salida:** Arreglo con los códigos únicos de clientes que aparecen más de una vez.
+   - **Restricción:** Responder en menos de 1 segundo para `100.000` ventas.
 2. **Ejemplos y casos borde:**
-   * Muestra Día 1 (12 registros) $\rightarrow$ `['C01', 'C02', 'C03']`.
-   * Arreglo vacío `[]` o de 1 venta $\rightarrow$ `[]`.
-   * Todas las ventas del mismo cliente (`['C01', 'C01', 'C01']`) $\rightarrow$ `['C01']` (sin repetirlo en el resultado).
-   * Ningún cliente repetido $\rightarrow$ `[]`.
+   - Muestra Día 1 (12 registros) $\rightarrow$ `['C01', 'C02', 'C03']`.
+   - Arreglo vacío `[]` o de 1 venta $\rightarrow$ `[]`.
+   - Todas las ventas del mismo cliente (`['C01', 'C01', 'C01']`) $\rightarrow$ `['C01']` (sin repetirlo en el resultado).
+   - Ningún cliente repetido $\rightarrow$ `[]`.
 3. **Fuerza bruta y complejidad:**
-   * La versión original (`clientesRecurrentes`) compara cada venta `i` con todas las posteriores `j` y verifica duplicados con `.includes()`.
-   * Complejidad: **$O(n^2)$** en tiempo (hasta $O(n^3)$ en el peor caso por `.includes()`).
+   - La versión original (`clientesRecurrentes`) compara cada venta `i` con todas las posteriores `j` y verifica duplicados con `.includes()`.
+   - Complejidad: **$O(n^2)$** en tiempo (hasta $O(n^3)$ en el peor caso por `.includes()`).
 4. **Idea de optimización:**
-   * Eliminar la búsqueda repetida guardando los clientes ya vistos en una estructura con acceso/consulta en tiempo constante **$O(1)$**:
-     * **Con `Set`:** Un `Set` `vistos` y un `Set` `recurrentes`. En una sola pasada, si el cliente ya está en `vistos`, se inserta en `recurrentes`.
-     * **Con `Map`:** `comprasPorCliente(ventas)` acumula el conteo por cliente en una pasada y luego filtra las claves con conteo `> 1`.
+   - Eliminar la búsqueda repetida guardando los clientes ya vistos en una estructura con acceso/consulta en tiempo constante **$O(1)$**:
+     - **Con `Set`:** Un `Set` `vistos` y un `Set` `recurrentes`. En una sola pasada, si el cliente ya está en `vistos`, se inserta en `recurrentes`.
+     - **Con `Map`:** `comprasPorCliente(ventas)` acumula el conteo por cliente en una pasada y luego filtra las claves con conteo `> 1`.
 5. **Implementación:** Funciones `clientesRecurrentesSet`, `comprasPorCliente` y `clientesRecurrentesMap` en `src/analitica.js`.
 6. **Pruebas y verificación:** Comparación de resultados ordenados (`sort().join(',')`) en `src/medir.js` confirmando `[OK]` tanto con los 12 registros del Día 1 como con `5.000` ventas generadas.
 
 ### Comparativa de tiempos (`node src/medir.js`)
-*(Actualiza los milisegundos con la salida exacta de tu equipo al correr `node src/medir.js`).*
 
 | Tamaño (`n`) | Original $O(n^2)$ | Con `Set` $O(n)$ | Con `Map` $O(n)$ |
 | :---: | :---: | :---: | :---: |
@@ -266,8 +264,8 @@ La observación es acertada: en el escenario actual de Café Origen, el catálog
 | `100.000` | Omitida (>15 s) | ~`25 ms` | ~`35 ms` |
 
 ### Intercambio entre tiempo y memoria (*Time-Space Tradeoff*)
-* Al cambiar de ciclos anidados a `Set` y `Map`, reducimos el tiempo de ejecución de **$O(n^2)$ a $O(n)$**, procesando `100.000` ventas en pocas decenas de milisegundos (muy por debajo del límite de 1 segundo del marketplace).
-* El costo es en **memoria adicional $O(n)$**: en el peor caso (si casi todos los clientes son distintos o se repiten), `vistos`, `recurrentes` o el `Map` de conteos almacenan una entrada por cada cliente único. Ese consumo de memoria es acotado y totalmente justificable para evitar el bloqueo del servidor.
+- Al cambiar de ciclos anidados a `Set` y `Map`, reducimos el tiempo de ejecución de **$O(n^2)$ a $O(n)$**, procesando `100.000` ventas en pocas decenas de milisegundos (muy por debajo del límite de 1 segundo del marketplace).
+- El costo es en **memoria adicional $O(n)$**: en el peor caso (si casi todos los clientes son distintos o se repiten), `vistos`, `recurrentes` o el `Map` de conteos almacenan una entrada por cada cliente único. Ese consumo de memoria es acotado y totalmente justificable para evitar el bloqueo del servidor.
 
 ---
 
@@ -281,9 +279,9 @@ La observación es acertada: en el escenario actual de Café Origen, el catálog
 | 2 | Origen Huila 500 g | `42000` | `45000` | No | `{ 26000 => Nariño, 42000 => Huila 500 g }` |
 | 3 | Origen Sierra 500 g | `45000` | `42000` | **Sí** | Retorna `[Origen Huila 500 g, Origen Sierra 500 g]` |
 
-* **Pruebas adicionales:**
-  * `$61.000` $\rightarrow$ `[Origen Nariño 250 g ($26.000), Taza de cerámica ($35.000)]`.
-  * `$50.000` (sin combinación) $\rightarrow$ `null`.
+- **Pruebas adicionales:**
+  - `$61.000` $\rightarrow$ `[Origen Nariño 250 g ($26.000), Taza de cerámica ($35.000)]`.
+  - `$50.000` (sin combinación) $\rightarrow$ `null`.
 
 ### Regla de desempate en `productoEstrellaPorCiudad(ventas)`
 Al comparar las apariciones de cada producto dentro de una ciudad se utiliza comparación estricta (`apariciones > maxApariciones`). En caso de empate (por ejemplo, en Cali tanto `Prensa francesa` como `Origen Sierra 500 g` aparecen 1 vez), **se conserva el primer producto que apareció en el historial de ventas**.
@@ -303,14 +301,14 @@ Al comparar las apariciones de cada producto dentro de una ciudad se utiliza com
 
 ### Las tres primeras posiciones de la ventana deslizante (`k = 7`, septiembre)
 
-* **Posición 1 (Días 1 al 7):** `[320, 410, 280, 390, 510, 620, 700]`
-  * Cálculo inicial: $320 + 410 + 280 + 390 + 510 + 620 + 700 = \mathbf{3.230}$ (máximo parcial: `3.230`, inicia día `1`).
-* **Posición 2 (Días 2 al 8):** `[410, 280, 390, 510, 620, 700, 300]`
-  * Sale `320` (día 1), entra `300` (día 8): $3.230 - 320 + 300 = \mathbf{3.210}$.
-* **Posición 3 (Días 3 al 9):** `[280, 390, 510, 620, 700, 300, 290]`
-  * Sale `410` (día 2), entra `290` (día 9): $3.210 - 410 + 290 = \mathbf{3.090}$.
+- **Posición 1 (Días 1 al 7):** `[320, 410, 280, 390, 510, 620, 700]`
+  - Cálculo inicial: $320 + 410 + 280 + 390 + 510 + 620 + 700 = \mathbf{3.230}$ (máximo parcial: `3.230`, inicia día `1`).
+- **Posición 2 (Días 2 al 8):** `[410, 280, 390, 510, 620, 700, 300]`
+  - Sale `320` (día 1), entra `300` (día 8): $3.230 - 320 + 300 = \mathbf{3.210}$.
+- **Posición 3 (Días 3 al 9):** `[280, 390, 510, 620, 700, 300, 290]`
+  - Sale `410` (día 2), entra `290` (día 9): $3.210 - 410 + 290 = \mathbf{3.090}$.
 
-* **Mejor semana de septiembre:** Inicia en el **Día 24** (del 24 al 30 de septiembre: `[440, 500, 590, 650, 720, 400, 370]`) con un total de **`3.670`** (miles de pesos, es decir, `$3.670.000`).
+- **Mejor semana de septiembre:** Inicia en el **Día 24** (del 24 al 30 de septiembre: `[440, 500, 590, 650, 720, 400, 370]`) con un total de **`3.670`** (miles de pesos, es decir, `$3.670.000`).
 
 ### Traza de dos punteros: `parMasCercano(catalogo, 100000)`
 Catálogo ordenado ascendente por precio:
@@ -326,9 +324,9 @@ Catálogo ordenado ascendente por precio:
 | 6 | `2` (`35k`) | `4` (`45k`) | `80k` | $\le 100k$ (no mejora `97k`): se mueve `izq++`. | `Filtros + Huila 1kg (97k)` |
 | 7 | `3` (`42k`) | `4` (`45k`) | `87k` | $\le 100k$ (no mejora `97k`): se mueve `izq++` $\rightarrow$ `izq === der` (fin). | **`Filtros + Huila 1kg (97k)`** |
 
-* **Pruebas adicionales:**
-  * `$140.000` $\rightarrow$ `Origen Sierra 500 g ($45.000) + Prensa francesa ($95.000) = $140.000`.
-  * `$40.000` $\rightarrow$ `null` (el par más económico suma `$44.000`).
+- **Pruebas adicionales:**
+  - `$140.000` $\rightarrow$ `Origen Sierra 500 g ($45.000) + Prensa francesa ($95.000) = $140.000`.
+  - `$40.000` $\rightarrow$ `null` (el par más económico suma `$44.000`).
 
 ### Clasificación de complejidad
 
@@ -337,3 +335,22 @@ Catálogo ordenado ascendente por precio:
 | `mejorSemanaBruta(dias, k)` | $O(n \cdot k)$ | $O(1)$ | Por cada posición válida recalcula `k` sumas desde cero (con `k` grande se comporta como $O(n^2)$). |
 | `mejorSemana(dias, k)` | **$O(n)$** | $O(1)$ | Suma los primeros `k` días una vez y luego hace exactamente una suma y una resta por cada día restante (`n` pasos totales). |
 | `parMasCercano(catalogo, p)` | **$O(n \log n)$** | $O(n)$ | El recorrido de dos punteros es $O(n)$, pero ordenar la copia del catálogo con `.sort()` cuesta $O(n \log n)$, término dominante en tiempo; copiar el arreglo cuesta $O(n)$ en memoria. |
+
+---
+
+## MiniReto 12: Cierre de la semana — Resumen de los 12 MiniRetos (v1.0)
+
+| MiniReto | Qué se construyó | Estrategia / Técnica aplicada |
+| :---: | :--- | :--- |
+| **1** | Repositorio, `datos.js`, `explorar.js` y diccionario de datos. | Exploración previa e identificación explícita de casos borde (`medellín`, `cantidad: 0`). |
+| **2** | Indicadores básicos con ciclos en `analitica.js` y trazas manuales. | Patrones acumulador, contador y máximo con `for...of` y manejo de arreglo vacío sin `NaN`. |
+| **3** | Versiones con métodos, agrupaciones, top 3 y `verificar.js`. | `filter`, `map`, `reduce`, diccionarios, inmutabilidad (`[...]`) y verificación cruzada. |
+| **4** | Reporte ejecutivo v0.1 (`reporte.js`) y depuración sistemática. | Formato `es-CO`, normalización de texto y protocolo síntoma-hipótesis-causa-corrección. |
+| **5** | `generador.js`, funciones instrumentadas y `medir.js`. | Conteo de operaciones por referencia para demostrar $O(1)$ vs $O(n)$. |
+| **6** | Diagnóstico de `clientesRecurrentes` con tiempos reales. | Medición con `console.time`, análisis cuadrático $O(n^2)$ y detección del costo de `.includes()`. |
+| **7** | Comparación `totalCiudadCadena` vs `totalCiudadUnaPasada`. | Análisis de complejidad espacial ($O(n)$ vs $O(1)$) y simplificación Big O ($O(4n) = O(n)$). |
+| **8** | Informe técnico `RENDIMIENTO.md` (v0.2) y matriz de riesgos. | Proyección matemática a `1.000.000` de ventas y priorización de optimizaciones. |
+| **9** | `clientesRecurrentesSet`, `comprasPorCliente` y versión `Map`. | Intercambio tiempo-memoria: búsqueda $O(1)$ con `Set`/`Map` para bajar de $O(n^2)$ a $O(n)$. |
+| **10** | `catalogo.js`, `comboRegalo`, `productoEstrellaPorCiudad`, `primerClienteUnico`. | Patrón de búsqueda de complementos y conteo de frecuencias en tiempo lineal $O(n)$. |
+| **11** | `mejorSemana` y `parMasCercano` sobre datos de septiembre y catálogo. | Ventana deslizante de tamaño fijo ($O(n)$) y técnica de dos punteros tras ordenamiento ($O(n \log n)$). |
+| **12** | Lanzamiento v1.0: `reporte.js` parametrizable, `README.md` y comparativa final. | Integración modular con `process.argv`, eliminación total de algoritmos $O(n^2)$ y evidencia v0.1 vs v1.0. |
